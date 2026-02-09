@@ -1,0 +1,20 @@
+<section class="logic-flow-demo">
+  <header class="logic-flow-demo__header">
+    <div>
+      <h2>Logic Flow Builder Demo</h2>
+      <p>Test view showcasing the Logic Flow Builder canvas and nodes.</p>
+    </div>
+    <div class="logic-flow-demo__actions">
+      <button type="button">Zoom In</button>
+      <button type="button">Zoom Out</button>
+      <button type="button">Fit to View</button>
+    </div>
+  </header>
+
+  <div class="logic-flow-demo__canvas">
+    <owlgen-logic-flow-builder
+      [state]="flowState"
+      [events]="flowEvents"
+    ></owlgen-logic-flow-builder>
+  </div>
+</section>

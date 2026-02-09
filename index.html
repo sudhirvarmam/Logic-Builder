@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OwlGen Logic Flow Builder - Test Page</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page__header">
+        <h1>Logic Flow Builder Test Page</h1>
+        <p>
+          Default test page shell for the Logic Flow Builder demo. Render the Angular
+          demo component inside the <code>app-root</code> element.
+        </p>
+      </header>
+
+      <section class="page__canvas">
+        <div class="graph" data-graph>
+          <svg class="graph__edges" data-edges aria-hidden="true"></svg>
+          <div class="graph__nodes" data-nodes></div>
+        </div>
+      </section>
+
+      <section class="page__data">
+        <div class="page__data-header">
+          <h2>Sample Flow Data</h2>
+          <button type="button" class="page__copy" data-copy>Copy JSON</button>
+        </div>
+        <pre class="page__data-pre" data-sample></pre>
+      </section>
+    </main>
+
+    <script type="module">
+      const sample = {
+        nodes: [
+          {
+            id: 'start',
+            type: 'sequence',
+            position: { x: 80, y: 60 },
+            size: { width: 220, height: 120 },
+            metadata: { label: 'Start', description: 'Entry step' },
+          },
+          {
+            id: 'if-1',
+            type: 'if',
+            position: { x: 80, y: 220 },
+            size: { width: 260, height: 140 },
+            metadata: {
+              label: 'Check Status',
+              expressionRef: 'status == ACTIVE',
+              branchLabel: 'TRUE',
+            },
+          },
+          {
+            id: 'loop-1',
+            type: 'loop',
+            position: { x: 80, y: 400 },
+            size: { width: 260, height: 160 },
+            metadata: {
+              label: 'Iterate Items',
+              loopKind: 'for-each',
+              expressionRef: 'items',
+            },
+          },
+          {
+            id: 'return-1',
+            type: 'return',
+            position: { x: 80, y: 600 },
+            size: { width: 220, height: 100 },
+            metadata: { label: 'Return', description: 'Exit flow' },
+          },
+        ],
+        edges: [
+          { id: 'e1', source: 'start', target: 'if-1', label: 'next' },
+          { id: 'e2', source: 'if-1', target: 'loop-1', label: 'TRUE' },
+          { id: 'e3', source: 'loop-1', target: 'return-1', label: 'next' },
+        ],
+        viewport: { zoom: 1, pan: { x: 0, y: 0 } },
+        layoutMode: 'manual',
+        gridSize: 16,
+        snapToGrid: true,
+        selectedNodeIds: [],
+        selectedEdgeIds: [],
+        executionOrderEnabled: false,
+      };
+
+      const pre = document.querySelector('[data-sample]');
+      pre.textContent = JSON.stringify(sample, null, 2);
+
+      const graphRoot = document.querySelector('[data-graph]');
+      const edgesSvg = document.querySelector('[data-edges]');
+      const nodesRoot = document.querySelector('[data-nodes]');
+
+      const createNode = (node) => {
+        const element = document.createElement('div');
+        element.className = 'graph__node';
+        element.style.transform = `translate(${node.position.x}px, ${node.position.y}px)`;
+        element.style.width = `${node.size.width}px`;
+        element.style.height = `${node.size.height}px`;
+        element.innerHTML = `
+          <div class="graph__node-header">
+            <span>${node.metadata.label}</span>
+            ${node.metadata.expressionRef ? `<span class="graph__chip">${node.metadata.expressionRef}</span>` : ''}
+          </div>
+          <div class="graph__node-body">${node.type.toUpperCase()}</div>
+        `;
+        return element;
+      };
+
+      const getNodeCenter = (node) => ({
+        x: node.position.x + node.size.width / 2,
+        y: node.position.y + node.size.height / 2,
+      });
+
+      const nodeMap = new Map(sample.nodes.map((node) => [node.id, node]));
+      sample.nodes.forEach((node) => nodesRoot.appendChild(createNode(node)));
+
+      const bounds = graphRoot.getBoundingClientRect();
+      edgesSvg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
+      edgesSvg.setAttribute('width', bounds.width);
+      edgesSvg.setAttribute('height', bounds.height);
+
+      sample.edges.forEach((edge) => {
+        const source = nodeMap.get(edge.source);
+        const target = nodeMap.get(edge.target);
+        if (!source || !target) return;
+        const sourcePoint = getNodeCenter(source);
+        const targetPoint = getNodeCenter(target);
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', sourcePoint.x);
+        line.setAttribute('y1', sourcePoint.y);
+        line.setAttribute('x2', targetPoint.x);
+        line.setAttribute('y2', targetPoint.y);
+        line.setAttribute('class', 'graph__edge');
+        edgesSvg.appendChild(line);
+      });
+
+      const copyButton = document.querySelector('[data-copy]');
+      copyButton.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(pre.textContent);
+        copyButton.textContent = 'Copied';
+        setTimeout(() => {
+          copyButton.textContent = 'Copy JSON';
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>
