@@ -27,6 +27,18 @@
 - Public API: `addNode`, `insertNodeBetween`, `removeNode`, `applyLayout`, `zoomIn`, `zoomOut`,
   `fitToView`, `undo`, `redo`, `exportLayout`, `importLayout`.
 
+<<<<<<< codex/design-logic-flow-builder-ui-component-zgr1zo
+## Test View
+- The demo component provides a lightweight test harness for the builder UI:
+
+```html
+<owlgen-logic-flow-builder-demo></owlgen-logic-flow-builder-demo>
+```
+
+- The repository `index.html` is a default test page shell to host the demo component when wiring up the Angular bootstrap.
+
+=======
+>>>>>>> main
 ## Sample Usage Snippet
 ```ts
 @Component({

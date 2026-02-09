@@ -1,0 +1,45 @@
+.logic-flow-demo {
+  display: grid;
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
+  background: #0b1120;
+  color: #e2e8f0;
+}
+
+.logic-flow-demo__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logic-flow-demo__header h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.logic-flow-demo__header p {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.logic-flow-demo__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.logic-flow-demo__actions button {
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  background: #111827;
+  color: #e2e8f0;
+  padding: 6px 12px;
+}
+
+.logic-flow-demo__canvas {
+  min-height: 640px;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  overflow: hidden;
+}
