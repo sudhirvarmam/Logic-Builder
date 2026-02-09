@@ -1,0 +1,46 @@
+<section class="logic-flow-canvas" aria-label="Logic flow builder canvas">
+  <div class="logic-flow-grid" aria-hidden="true"></div>
+  <svg class="logic-flow-edges" role="presentation">
+    <ng-container *ngFor="let edge of vm$().edges">
+      <line
+        [attr.x1]="edge.source"
+        [attr.y1]="edge.source"
+        [attr.x2]="edge.target"
+        [attr.y2]="edge.target"
+        class="logic-flow-edge"
+      ></line>
+    </ng-container>
+  </svg>
+
+  <div class="logic-flow-nodes" role="list">
+    <div
+      *ngFor="let node of vm$().nodes"
+      class="logic-flow-node"
+      role="listitem"
+      [style.transform]="'translate(' + node.position.x + 'px,' + node.position.y + 'px)'"
+      [style.width.px]="node.size.width"
+      [style.height.px]="node.size.height"
+    >
+      <header class="logic-flow-node__header">
+        <span class="logic-flow-node__label">{{ node.metadata.label }}</span>
+        <span class="logic-flow-node__chip" *ngIf="node.metadata.expressionRef">
+          {{ node.metadata.expressionRef }}
+        </span>
+      </header>
+      <section class="logic-flow-node__body">
+        <ng-container
+          *ngIf="rendererTemplates[node.type]; else defaultNodeTemplate"
+          [ngTemplateOutlet]="rendererTemplates[node.type]"
+          [ngTemplateOutletContext]="{ $implicit: node }"
+        ></ng-container>
+      </section>
+    </div>
+  </div>
+</section>
+
+<ng-template #defaultNodeTemplate let-node>
+  <div class="logic-flow-node__content">
+    <span class="logic-flow-node__type">{{ node.type | uppercase }}</span>
+    <span class="logic-flow-node__meta">{{ node.metadata.description }}</span>
+  </div>
+</ng-template>
